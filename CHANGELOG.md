@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For plugin < v4.6.0 use Homebridge UI <= v5.5.0
 - For plugin >= v4.6.0 use Homebridge UI >= v5.13.0
 
+## [4.14.8] - (17.12.2026)
+
+### Changes
+
+- fixed: the log showed `asset not found: _result.json` several times while the settings page was logging in, the settings page server now writes an empty result when it starts, it also removes the result of the previous session
+
 ## [4.14.7] - (17.12.2026)
 
 ### Changes

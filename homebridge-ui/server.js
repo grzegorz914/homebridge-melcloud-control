@@ -1,5 +1,5 @@
 import { HomebridgePluginUiServer } from '@homebridge/plugin-ui-utils';
-import { promises as fsPromises } from 'fs';
+import { promises as fsPromises, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import MelCloud from '../src/melcloud.js';
@@ -11,6 +11,12 @@ class PluginUiServer extends HomebridgePluginUiServer {
   constructor() {
     super();
 
+    //empty result, the page polls this file and a missing file is logged as asset not found
+    //it also removes the result of the previous session
+    try {
+      writeFileSync(this.resultFile, JSON.stringify({ ok: false, ts: 0 }));
+    } catch (_) {}
+
     //connect
     this.onRequest('/connect', this.start.bind(this));
 
@@ -18,10 +24,14 @@ class PluginUiServer extends HomebridgePluginUiServer {
     this.ready();
   };
 
+  get resultFile() {
+    return join(__dirname, 'public', '_result.json');
+  }
+
   async writeResult(result) {
     try {
       await fsPromises.writeFile(
-        join(__dirname, 'public', '_result.json'),
+        this.resultFile,
         JSON.stringify({ ...result, ts: Date.now() })
       );
     } catch (_) {}
