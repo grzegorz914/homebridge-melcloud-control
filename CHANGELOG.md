@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For plugin < v4.6.0 use Homebridge UI <= v5.5.0
 - For plugin >= v4.6.0 use Homebridge UI >= v5.13.0
 
+## [4.14.7] - (17.12.2026)
+
+### Changes
+
+- fixed: the plugin and its settings page failed to start with `SyntaxError: The requested module 'http-cookie-agent/http' does not provide an export named 'HttpCookieAgent'`, version 8.0.1 of `http-cookie-agent` (used by `axios-cookiejar-support`) can no longer be imported as an ES module, the working version 8.0.0 is now pinned
+
 ## [4.14.6] - (17.12.2026)
 
 ### Changes
