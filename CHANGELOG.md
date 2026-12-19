@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For plugin < v4.6.0 use Homebridge UI <= v5.5.0
 - For plugin >= v4.6.0 use Homebridge UI >= v5.13.0
 
+## [4.14.9-beta.0] - (19.12.2026)
+
+### Changes
+
+- fixed: the settings page waited until `Request timed out` when the server of the settings page could not write `_result.json`, the page now also uses the direct response of the server, whichever comes first
+- the server of the settings page logs once when it cannot write `_result.json`
+
 ## [4.14.8] - (17.12.2026)
 
 ### Changes

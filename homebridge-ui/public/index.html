@@ -257,16 +257,25 @@
       return parts.length ? `${type}: ${parts.join(', ')}` : '';
     }
 
-    // Trigger the operation via homebridge.request() (Socket.IO — unreliable for response),
-    // then poll _result.json via HTTP until the server writes the result.
+    // The result comes from the response of homebridge.request() or from _result.json, whichever is first.
+    // The response over Socket.IO is not always delivered, the file cannot be written when the plugin folder is read only.
     async function requestViaFile(path, body, ms = 15000) {
       const ts = Date.now();
 
-      homebridge.request(path, body).catch(() => {}); // fire-and-forget
+      let response = null;
+      homebridge.request(path, body).then(
+        data => response = { ok: true, data },
+        error => response = { ok: false, error: error?.message ?? String(error), at: Date.now() }
+      );
 
       const deadline = ts + ms;
       while (Date.now() < deadline) {
         await new Promise(r => setTimeout(r, 300));
+        if (response?.ok) return response.data ?? true;
+
+        // An error response is used when the file does not bring a result within 1 s
+        if (response && Date.now() - response.at > 1000) throw new Error(response.error || 'Unknown error');
+
         try {
           const res = await fetch(`_result.json?t=${Date.now()}`);
           if (!res.ok) continue;

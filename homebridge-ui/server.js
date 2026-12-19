@@ -15,7 +15,9 @@ class PluginUiServer extends HomebridgePluginUiServer {
     //it also removes the result of the previous session
     try {
       writeFileSync(this.resultFile, JSON.stringify({ ok: false, ts: 0 }));
-    } catch (_) {}
+    } catch (error) {
+      this.logWriteError(error);
+    }
 
     //connect
     this.onRequest('/connect', this.start.bind(this));
@@ -34,7 +36,16 @@ class PluginUiServer extends HomebridgePluginUiServer {
         this.resultFile,
         JSON.stringify({ ...result, ts: Date.now() })
       );
-    } catch (_) {}
+    } catch (error) {
+      this.logWriteError(error);
+    }
+  }
+
+  //logged once, the settings page then gets the result only from the response of the request
+  logWriteError(error) {
+    if (this.writeErrorLogged) return;
+    this.writeErrorLogged = true;
+    console.error(`Cannot write ${this.resultFile}, ${error.message ?? error}`);
   }
 
   withTimeout(promise, ms, label) {
