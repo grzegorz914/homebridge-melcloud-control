@@ -1428,7 +1428,8 @@ class DeviceAta extends EventEmitter {
                     const supportsHeat1 = !!deviceData.Device[supportHeatKey];
                     const supportsHeat = this.heatDryFanMode >= 1 && supportsHeat1;
                     const supportsDry = !!deviceData.Device[supportDryKey];
-                    const supportsCool1 = !!deviceData.Device[supportCoolKey];
+                    // MELCloud sends CanCool for air conditioners, ModelSupportsCool is not in its device data
+                    const supportsCool1 = !!(deviceData.Device[supportCoolKey] ?? (accountTypeMelCloud ? deviceData.Device.CanCool : undefined) ?? true);
                     const supportsCool = this.coolDryFanMode >= 1;
                     const numberOfFanSpeeds = deviceData.Device.NumberOfFanSpeeds;
                     const minSetHeatRoomTemperature = 10;
